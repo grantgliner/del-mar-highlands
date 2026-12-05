@@ -1075,6 +1075,8 @@ const Prev={el:null,async init(){if(this.el)return;const a=audio();this.el=new A
   pause(){this.el.pause();muState({playing:false});},async resume(){if(actx)await actx.resume();await this.el.play();muState({playing:true});},
   stop(){if(this.el)this.el.pause();}};
 
+/* each year starts on a random song, then plays on in order */
+const randIdx=()=>Math.floor(Math.random()*Math.max(1,tracksOf(YEAR).length));
 function setWant(on){mu.want=on;store.set('mu.on',on?'1':'0');}
 async function muPlay(i){if(mu.busy)return;mu.busy=true;mu.started=true;muState({note:'Loading…'});
   try{const e=Prev;await e.init();mu.eng=e;mu.year=YEAR;mu.tracks=tracksOf(YEAR);await e.playList(mu.tracks,i);setWant(true);setAmb();}
@@ -1084,11 +1086,11 @@ async function muPlay(i){if(mu.busy)return;mu.busy=true;mu.started=true;muState(
     else muState({playing:false,note:m});}
   mu.busy=false;renderMusic();}
 function muPause(){if(mu.eng&&mu.playing)mu.eng.pause();setWant(false);}
-function muToggle(){if(mu.playing){muPause();return;}if(mu.eng&&mu.idx>=0&&mu.year===YEAR){setWant(true);Promise.resolve(mu.eng.resume()).catch(()=>muPlay(mu.idx));return;}muPlay(Math.max(0,mu.year===YEAR?mu.idx:0));}
-function muNext(d){if(mu.year!==YEAR||!mu.tracks.length){muPlay(0);return;}const n=mu.tracks.length;muPlay((mu.idx+d+n)%n);}
-function muOnYear(){renderMusic();clearTimeout(mu.pend);if(!mu.playing)return;mu.pend=setTimeout(()=>{if(mu.playing&&mu.year!==YEAR)muPlay(0);},1600);}
+function muToggle(){if(mu.playing){muPause();return;}if(mu.eng&&mu.idx>=0&&mu.year===YEAR){setWant(true);Promise.resolve(mu.eng.resume()).catch(()=>muPlay(mu.idx));return;}muPlay(mu.year===YEAR&&mu.idx>=0?mu.idx:randIdx());}
+function muNext(d){if(mu.year!==YEAR||!mu.tracks.length){muPlay(randIdx());return;}const n=mu.tracks.length;muPlay((mu.idx+d+n)%n);}
+function muOnYear(){renderMusic();clearTimeout(mu.pend);if(!mu.playing)return;mu.pend=setTimeout(()=>{if(mu.playing&&mu.year!==YEAR)muPlay(randIdx());},1600);}
 /* on by default: the first tap or key press anywhere starts the year's playlist, unless it was switched off before */
-function autoStart(e){if(mu.started||!mu.want||mu.blocked)return;if(e&&e.target&&e.target.closest&&e.target.closest('#btnRadio,#radio'))return;muPlay(0);}
+function autoStart(e){if(mu.started||!mu.want||mu.blocked)return;if(e&&e.target&&e.target.closest&&e.target.closest('#btnRadio,#radio'))return;muPlay(randIdx());}
 ['pointerdown','keydown'].forEach(t=>window.addEventListener(t,autoStart,{capture:true,passive:true}));
 function renderMusic(){const el=$('#radio'),btn=$('#btnRadio');btn.classList.toggle('on',!el.hidden);btn.classList.toggle('live',mu.playing);
   btn.setAttribute('aria-label',mu.playing?'Music playing. Show the playlist':'Music. Show the playlist');
@@ -1110,7 +1112,7 @@ $('#radio').addEventListener('input',e=>{if(e.target.id==='muVol'){mu.vol=+e.tar
 $('#radio').addEventListener('change',e=>{if(e.target.id==='muMall'){mu.mall=e.target.checked;store.set('mu.mall',mu.mall?'1':'0');setMall();}
   if(e.target.id==='muAmb'){mu.amb=e.target.checked;store.set('mu.amb',mu.amb?'1':'0');setAmb();}});
 $('#btnRadio').addEventListener('click',()=>{const el=$('#radio');el.hidden=!el.hidden;$('#layers').hidden=true;
-  if(!el.hidden&&!mu.started&&mu.want&&!mu.blocked)muPlay(0);renderMusic();});
+  if(!el.hidden&&!mu.started&&mu.want&&!mu.blocked)muPlay(randIdx());renderMusic();});
 
 /* ---------- the year ---------- */
 function setYear(y,opt){opt=opt||{};y=clamp(Math.round(y),Y_MIN,Y_MAX);if(y===YEAR&&!opt.first)return;YEAR=y;
