@@ -216,7 +216,7 @@ body.touring #evt{display:none}
 #modal .fine{color:var(--mute);font-size:13px;margin-top:18px}
 
 @media (max-width:820px){
-  :root{--panelw:100vw;--sheet:64px}
+  :root{--panelw:100vw;--sheet:74px}
   #title{left:12px;top:10px;max-width:calc(100vw - 150px)}
   #title .eyebrow{font-size:10.5px;letter-spacing:.12em}
   #title h1{font-size:22px}
@@ -226,11 +226,14 @@ body.touring #evt{display:none}
   #views::-webkit-scrollbar{display:none}
   #views button{flex:none;padding:6px 11px}
   #layers{top:76px;right:62px}
-  #panel{left:0;right:0;top:auto;bottom:0;width:auto;height:min(64vh,560px);border-radius:16px 16px 0 0;border-width:1px 0 0;transform:translateY(calc(100% - 64px));transition:transform .28s ease;padding-bottom:env(safe-area-inset-bottom);background:#0d1b22}
-  #panel.open{transform:none}
-  #panel.card{height:min(44vh,390px);transform:none}
-  #panel.card.open{height:min(82vh,720px)}
-  #grip{display:block;border:0;background:none;width:100%;padding:7px 0 1px}
+  #panel{left:0;right:0;top:auto;bottom:0;width:auto;height:70vh;border-radius:16px 16px 0 0;border-width:1px 0 0;transform:translateY(calc(100% - 74px));transition:transform .32s cubic-bezier(.2,.8,.25,1);padding-bottom:env(safe-area-inset-bottom);background:#0d1b22;will-change:transform;box-shadow:0 -8px 30px rgba(8,20,26,.3)}
+  #panel.dragging{transition:none}
+  #grip{touch-action:none}
+  .searchrow{touch-action:none}
+  #list,#detail{touch-action:pan-y}
+  #timeline,#views,#tour{transition:bottom .32s cubic-bezier(.2,.8,.25,1),opacity .2s}
+  body.sheetdrag #timeline,body.sheetdrag #views,body.sheetdrag #tour{transition:opacity .2s}
+  #grip{display:block;border:0;background:none;width:100%;padding:9px 0 5px;cursor:grab}
   #grip i{display:block;width:44px;height:4px;border-radius:2px;background:#4a646c;margin:0 auto}
   .searchrow{padding:4px 12px 8px}
   #timeline{left:8px;right:8px;bottom:calc(var(--sheet) + 8px);height:48px;padding:0 10px 0 5px;gap:2px;border-radius:12px}
@@ -246,8 +249,8 @@ body.touring #evt{display:none}
   #tour .th b{font-size:19px}
   #tour .tl{max-height:66px}
   body.touring #views{display:none}
-  body.tall #timeline,body.tall #views,body.tall #tour{display:none}
-  #radio{left:8px;right:8px;width:auto;top:64px;max-height:calc(100vh - var(--sheet) - 190px)}
+  body.tall #timeline,body.tall #views,body.tall #tour{opacity:0;pointer-events:none}
+  #radio{left:8px;right:8px;width:auto;top:64px;max-height:calc(100vh - var(--sheet) - 190px);max-height:calc(100dvh - var(--sheet) - 190px)}
   #compass{top:78px;bottom:auto;right:10px;transform:scale(.88)}
   #readout{display:none}
   .lb{font-size:12px}.lb.big{font-size:13.5px}
@@ -255,7 +258,7 @@ body.touring #evt{display:none}
   #modal .sheet{border-radius:0;border:0;padding:20px 18px 40px;min-height:100%}
   #modal .grades{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){#panel{transition:none}.lb{transition:none}#tour .tp i{transition:none}}
+@media (prefers-reduced-motion:reduce){#panel,#timeline,#views,#tour{transition:none!important}.lb{transition:none}#tour .tp i{transition:none}}
 
 #radio .ro i{font-style:normal;color:var(--dim)}
 #btnRadio{display:inline-flex;align-items:center;gap:6px}
@@ -833,9 +836,9 @@ function expandPin(o){const ts=pinTenants(o);if(ts.length===1){selectTenant(ts[0
 /* ---------- camera ---------- */
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=.09;controls.screenSpacePanning=false;
-controls.minDistance=28;controls.maxDistance=1700;controls.maxPolarAngle=Math.PI/2-.07;controls.zoomSpeed=.9;controls.rotateSpeed=.55;
-const VIEWS={overview:{t:[20,0,67],az:38,pitch:41,d:960},plaza:{t:[-9,60,68],az:68,pitch:34,d:105},upper:{t:[108,178,72],az:158,pitch:36,d:330},
-  lower:{t:[-52,35,66],az:78,pitch:30,d:300},south:{t:[-52,-140,65],az:72,pitch:33,d:250},plan:{t:[10,-5,67],az:0,pitch:89.4,d:1120}};
+controls.minDistance=28;controls.maxDistance=2600;controls.maxPolarAngle=Math.PI/2-.07;controls.zoomSpeed=.9;controls.rotateSpeed=.55;
+const VIEWS={overview:{t:[20,0,67],az:90,pitch:41,d:960},plaza:{t:[-9,60,68],az:68,pitch:34,d:105},upper:{t:[108,178,72],az:158,pitch:36,d:330},
+  lower:{t:[-52,35,66],az:78,pitch:30,d:300},south:{t:[-52,-140,65],az:72,pitch:33,d:250},plan:{t:[10,-5,67],az:90,pitch:89.4,d:1120}};
 function camState(){const o=camera.position.clone().sub(controls.target),d=o.length();return{t:[controls.target.x,-controls.target.z,controls.target.y/exag+Z0],az:Math.atan2(-o.x,o.z)*180/Math.PI,pitch:Math.asin(Math.min(1,o.y/d))*180/Math.PI,d};}
 function setCam(s){const p=s.pitch*Math.PI/180,a=s.az*Math.PI/180,ty=(s.t[2]-Z0)*exag;controls.target.set(s.t[0],ty,-s.t[1]);
   camera.position.set(s.t[0]-Math.sin(a)*Math.cos(p)*s.d,ty+Math.sin(p)*s.d,-s.t[1]+Math.cos(a)*Math.cos(p)*s.d);camera.lookAt(controls.target);}
@@ -847,15 +850,16 @@ function stepAnim(now){if(!anim)return false;const A=anim;let k=Math.min(1,(now-
   setCam({t:[Lp(f.t[0],t.t[0]),Lp(f.t[1],t.t[1]),Lp(f.t[2],t.t[2])],az:f.az+A.da*e,pitch:Lp(f.pitch,t.pitch),d:Math.exp(Lp(Math.log(f.d),Math.log(t.d)))});
   if(k>=1){anim=null;if(A.done)A.done();}return true;}
 controls.addEventListener('start',()=>userGrab());
-function viewScale(){const a=stage.clientWidth/stage.clientHeight;return a<.8?1.75:a<1.2?1.3:1;}
-function goView(k,ms){const v=VIEWS[k],s=(k==='overview'||k==='plan')?viewScale():(isMobile()?1.25:1);if(tour.on)tourStop();fly({t:v.t,az:v.az,pitch:v.pitch,d:v.d*s},ms);
+function viewScale(){const a=stage.clientWidth/stage.clientHeight;return a<.8?2.05:a<1.2?1.5:1;}
+function framed(k){const v=VIEWS[k],port=stage.clientWidth/stage.clientHeight<.8;return Object.assign({},v,{pitch:k==='overview'&&port?58:v.pitch,d:v.d*viewScale()});}   /* a steeper look on a tall screen keeps the edge of the model out of frame */   /* north on the left lays the long north–south site across the screen, so narrow screens back off further */
+function goView(k,ms){const v=VIEWS[k];if(tour.on)tourStop();fly((k==='overview'||k==='plan')?framed(k):{t:v.t,az:v.az,pitch:v.pitch,d:v.d*(isMobile()?1.25:1)},ms);
   $$('#views button[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===k));}
-function sheetH(){const Hh=stage.clientHeight,p=$('#panel').classList;return p.contains('card')?(p.contains('open')?Math.min(.82*Hh,720):Math.min(.44*Hh,390)):(p.contains('open')?Math.min(.64*Hh,560):64);}
+function sheetH(){return sheet.h||snaps().peek;}
 function applyOffset(){const W=stage.clientWidth,Hh=stage.clientHeight;let ox=0,oy=0;
-  if(document.body.classList.contains('welcoming')){}else if(isMobile()){const sh=sheetH();oy=(sh+96)/2;document.documentElement.style.setProperty('--sheet',sh+'px');}
+  if(document.body.classList.contains('welcoming')){}else if(isMobile()){const sh=sheetH();oy=(sh+96)/2;}
   else ox=-(16+348)/2;
   camera.setViewOffset(W,Hh,ox,oy,W,Hh);dirty=true;}
-function resize(){const W=stage.clientWidth,Hh=stage.clientHeight;renderer.setSize(W,Hh,false);camera.aspect=W/Hh;applyOffset();camera.updateProjectionMatrix();dirty=true;}
+function resize(){sheetLayout();const W=stage.clientWidth,Hh=stage.clientHeight;renderer.setSize(W,Hh,false);camera.aspect=W/Hh;applyOffset();camera.updateProjectionMatrix();dirty=true;}
 window.addEventListener('resize',resize);
 function flyTo(x,y,z,dPref){const s=camState();let d=s.d>240?(dPref||150):Math.max(70,Math.min(s.d,220));if(isMobile())d*=1.15;
   fly({t:[x,y,z],az:s.az,pitch:clamp(s.pitch,30,52),d},900);}
@@ -866,7 +870,7 @@ function tourBuild(){const out=[];
   D.tour.forEach(s=>{const bl=(s.b||[]).map(id=>bById[id]).filter(b=>b&&act(b,YEAR));
     const sites=(s.site||[]).map(id=>tById[id]).filter(t=>t&&tOn(t,YEAR));
     const ids=bl.map(b=>b.id),ts=ACTIVE.filter(t=>t.cat!=='site'&&ids.indexOf(t.b)>=0);
-    if(s.view){out.push({s,ts:[],sites:[],cam:Object.assign({},VIEWS[s.view],{d:VIEWS[s.view].d*viewScale()})});return;}
+    if(s.view){out.push({s,ts:[],sites:[],cam:framed(s.view)});return;}
     if(!bl.length&&!sites.length)return;
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z=0,n=0;const ext=(x,y,zz)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z+=zz;n++;};
     bl.forEach(b=>b.fp.forEach(v=>ext(v[0],v[1],b.base+b.h*.5)));sites.forEach(t=>ext(t.c[0],t.c[1],t.c[2]-4));
@@ -891,7 +895,7 @@ function tourGo(i){clearTimeout(tour.timer);if(!tour.stops.length){tourStop();re
   fly(st.cam,ms,{force:true,done:()=>{if(!tour.on||tour.paused)return;const dwell=clamp(4200+st.ts.length*420,4600,9000);
     fly(Object.assign({},st.cam,{az:st.cam.az+9}),dwell,{force:true,lin:true,done:()=>{if(tour.on&&!tour.paused){if(tour.i===tour.stops.length-1)tourStop(true);else tourGo(tour.i+1);}}});}});}
 function tourStart(){if(sel||selUnit)clearSel();tour.stops=tourBuild();tour.on=true;tour.paused=false;document.body.classList.add('touring');$('#btnTour').classList.add('on');$('#btnTour').setAttribute('aria-pressed','true');
-  if(isMobile()){$('#panel').classList.remove('open');applyOffset();}tourGo(0);}
+  if(isMobile())setSheet('peek');tourGo(0);}
 function tourPause(fromDrag){tour.paused=true;clearTimeout(tour.timer);if(!fromDrag)anim=null;tourCaption();}
 function tourResume(){tour.paused=false;tourGo(tour.i);}
 function tourStop(done){tour.on=false;tour.paused=false;clearTimeout(tour.timer);document.body.classList.remove('touring');$('#tour').hidden=true;$('#btnTour').classList.remove('on');$('#btnTour').setAttribute('aria-pressed','false');tourFocus();
@@ -969,6 +973,51 @@ function touchEnd(e){if(e.pointerType!=='touch'||!tch.pts.has(e.pointerId))retur
   else if(!tch.pts.size){if(!tch.multi&&tch.moved&&e.type==='pointerup')startGlide();tch.mode='';tch.two=null;}}
 tEl.addEventListener('pointerup',touchEnd);tEl.addEventListener('pointercancel',touchEnd);
 
+/* ---------- phone bottom sheet: three resting heights (peek, half, full), dragged like a maps app ----------
+   Heights come from the visible window, never from vh, which on phones includes the area behind the browser's toolbar. */
+const sheet={state:'peek',h:0,drag:null};
+const panelEl=$('#panel');
+const sab=(function(){const d=document.createElement('div');d.style.cssText='position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(d);
+  const v=parseFloat(getComputedStyle(d).paddingBottom)||0;d.remove();return v;})();
+function snaps(){const H=stage.clientHeight;const peek=74+sab,full=Math.max(peek+120,H-112),half=clamp(Math.round(H*.46),peek+150,full-60);return{peek,half,full};}
+function sheetPlace(h,animate){const s=snaps();h=clamp(h,s.peek,s.full);sheet.h=h;
+  panelEl.classList.toggle('dragging',!animate);document.body.classList.toggle('sheetdrag',!animate);
+  panelEl.style.height=s.full+'px';panelEl.style.transform='translateY('+(s.full-h)+'px)';
+  document.documentElement.style.setProperty('--sheet',h+'px');
+  document.body.classList.toggle('tall',h>s.full-150);}
+function setSheet(st,instant){if(!isMobile())return;sheet.state=st;sheetPlace(snaps()[st],!instant);
+  panelEl.classList.toggle('open',st!=='peek');$('#grip').setAttribute('aria-label',st==='peek'?'Show the directory':'Hide the directory');applyOffset();}
+function sheetLayout(){if(isMobile()){sheetPlace(snaps()[sheet.state],false);requestAnimationFrame(()=>{panelEl.classList.remove('dragging');document.body.classList.remove('sheetdrag');});}
+  else{panelEl.style.height='';panelEl.style.transform='';document.body.classList.remove('tall');}}
+/* touch events, so a drag that belongs to the sheet can stop the list from scrolling */
+panelEl.addEventListener('touchstart',e=>{if(!isMobile()||e.touches.length>1){sheet.drag=null;return;}const t=e.touches[0];
+  sheet.drag={y0:t.clientY,x0:t.clientX,h0:sheet.h,mode:'',hist:[{t:performance.now(),y:t.clientY}],target:e.target};},{passive:true});
+panelEl.addEventListener('touchmove',e=>{const d=sheet.drag;if(!d)return;const t=e.touches[0],dy=t.clientY-d.y0,dx=t.clientX-d.x0;
+  if(!d.mode){if(Math.hypot(dx,dy)<6)return;
+    if(Math.abs(dx)>Math.abs(dy)){d.mode='native';return;}
+    const head=d.target.closest('#grip,.searchrow,#count,#detail .back'),sc=d.target.closest('#list,#detail');
+    if(head||!sc)d.mode='sheet';
+    else if(dy<0&&sheet.state!=='full')d.mode='sheet';
+    else if(dy>0&&sc.scrollTop<=0)d.mode='sheet';
+    else d.mode='native';
+    if(d.mode==='sheet'){d.y0=t.clientY;d.h0=sheet.h;if(document.activeElement===$('#q')&&Math.abs(dy)>0)$('#q').blur();}}
+  if(d.mode!=='sheet')return;e.preventDefault();
+  const s=snaps();let h=d.h0-(t.clientY-d.y0);if(h>s.full)h=s.full+(h-s.full)*.25;if(h<s.peek)h=s.peek-(s.peek-h)*.25;   /* a little give at either end */
+  sheetPlace(h,false);applyOffset();
+  const now=performance.now();d.hist.push({t:now,y:t.clientY});while(d.hist.length>2&&now-d.hist[0].t>120)d.hist.shift();},{passive:false});
+function sheetEnd(){const d=sheet.drag;sheet.drag=null;if(!d||d.mode!=='sheet')return;
+  const now=performance.now(),hs=d.hist.filter(p=>now-p.t<140),a=hs[0]||d.hist[0],b=d.hist[d.hist.length-1];
+  const v=b.t>a.t?(a.y-b.y)/(b.t-a.t):0;   /* px per ms, upward positive; 0 if the finger rested before letting go */
+  const s=snaps(),order=['peek','half','full'],cur=sheet.h,moved=cur-d.h0;
+  const up=()=>order.find(k=>s[k]>cur+8)||'full',down=()=>[...order].reverse().find(k=>s[k]<cur-8)||'peek';
+  let st=order.reduce((m,k)=>Math.abs(s[k]-cur)<Math.abs(s[m]-cur)?k:m,'peek');
+  if(v>.3)st=up();else if(v<-.3)st=down();
+  else if(st===sheet.state&&Math.abs(moved)>44){const i=order.indexOf(st)+(moved>0?1:-1);st=order[clamp(i,0,2)];}   /* a short, deliberate drag still moves one step */
+  setSheet(st);}
+panelEl.addEventListener('touchend',sheetEnd);panelEl.addEventListener('touchcancel',sheetEnd);
+$('#grip').addEventListener('click',()=>setSheet(sheet.state==='peek'?'half':'peek'));
+window.addEventListener('resize',sheetLayout);
+
 /* ---------- panel: directory, detail card, suite history ---------- */
 const CONF={A:['gA','Dated record'],B:['gB','Likely'],C:['gC','Uncertain']};
 const POS={1:['p1','Suite documented'],2:['p2','Suite inferred'],3:['p3','Building only']};
@@ -1009,12 +1058,12 @@ function showDetail(group){const el=$('#detail');let h='<button class="back">‹
     if(b.loose&&b.loose.length)h+='<div class="also"><h4>In this building in '+YEAR+', storefront not established</h4>'+b.loose.map(x=>itemHTML(x)).join('')+'</div>';
     if(b.note)h+='<p>'+esc(b.note)+'</p>';
     h+=histHTML(u,null);}
-  el.innerHTML=h;el.hidden=false;el.scrollTop=0;$('#browse').hidden=true;const p=$('#panel');p.classList.add('card');p.classList.remove('open');applyOffset();}
+  el.innerHTML=h;el.hidden=false;el.scrollTop=0;$('#browse').hidden=true;$('#panel').classList.add('card');if(isMobile()&&sheet.state==='peek')setSheet('half');else applyOffset();}
 function showGroup(ts){sel=null;selUnit=null;showDetail(ts);paint();}
 function selectTenant(t,noFly){if(!t)return;sel=t;selUnit=null;showDetail();paint();
   if(!noFly&&tOn(t,YEAR)){if(t.view&&VIEWS[t.view])goView(t.view);else if(t.anchor)flyTo(t.anchor[0],t.anchor[1],t.anchor[2]-3);}}
 function selectUnit(u){if(u.ten.length===1){selectTenant(u.ten[0],true);return;}sel=null;selUnit=u.id;showDetail();paint();}
-function clearSel(){sel=null;selUnit=null;$('#detail').hidden=true;$('#browse').hidden=false;$('#panel').classList.remove('card');paint();applyOffset();}
+function clearSel(){sel=null;selUnit=null;$('#detail').hidden=true;$('#browse').hidden=false;$('#panel').classList.remove('card');paint();if(isMobile())setSheet('peek');else applyOffset();}
 $('#detail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('back'))clearSel();
   else if(b.dataset.t){const t=tById[b.dataset.t];if(b.dataset.jump&&!tOn(t,YEAR))setYear(nearestYear(t));selectTenant(t);}});
@@ -1033,8 +1082,7 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)re
 (function(){const c=$('#chips');let h='';Object.keys(CAT).forEach(k=>{if(k==='site')return;h+='<button class="chip" data-c="'+k+'" style="--c:'+CAT[k][1]+'" aria-pressed="false"><i></i><span></span></button>';});c.innerHTML=h;
   c.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;activeCats.has(k)?activeCats.delete(k):activeCats.add(k);b.classList.toggle('on',activeCats.has(k));b.setAttribute('aria-pressed',activeCats.has(k));renderList();paint();});})();
 $('#q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();renderList();paint();});
-$('#q').addEventListener('focus',()=>{if(isMobile()){$('#panel').classList.add('open');applyOffset();}});
-$('#grip').addEventListener('click',()=>{$('#panel').classList.toggle('open');applyOffset();});
+$('#q').addEventListener('focus',()=>{if(isMobile()&&sheet.state!=='full')setSheet('full');});
 
 /* ---------- music: a playlist for every year, on by default ----------
    30-second previews from the public iTunes Search API, played through a Web Audio chain that makes them sound
@@ -1138,7 +1186,6 @@ function renderMusic(){const el=$('#radio'),btn=$('#btnRadio');btn.classList.tog
   h+='<div class="rc"><button data-a="prev" aria-label="Previous song">⏮</button><button data-a="toggle" class="big" aria-label="'+(mu.playing?'Pause':'Play')+'">'+(mu.playing?'❚❚':'▶')+'</button><button data-a="next" aria-label="Next song">⏭</button><input type="range" id="muVol" min="0" max="1" step="0.01" value="'+mu.vol+'" aria-label="Volume"></div>';
   h+='<div class="ro"><label><input type="checkbox" id="muMall" '+(mu.mall?'checked':'')+'> Mall acoustics</label><label><input type="checkbox" id="muAmb" '+(mu.amb?'checked':'')+'> Plaza ambience</label></div>';
   if(mu.note)h+='<p class="rn">'+esc(mu.note)+'</p>';
-  h+='<p class="rn dim">30-second previews. Picks: Billboard year-end hits and San Diego radio (91X) favourites or local artists. Details under Sources &amp; method.</p>';
   const sc=el.querySelector('.trk');const st=sc?sc.scrollTop:0;el.innerHTML=h;if(st)el.querySelector('.trk').scrollTop=st;}
 $('#radio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='close'){$('#radio').hidden=true;renderMusic();}else if(a==='toggle')muToggle();else if(a==='prev')muNext(-1);else if(a==='next')muNext(1);
@@ -1229,7 +1276,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(80,now-lastT)
   musicFrame(now);}
 resize();setYear(YEAR,{first:true});measurePins(true);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{PINS.forEach(o=>o.needM=true);measurePins();});
-const startV=Object.assign({},VIEWS.overview,{d:VIEWS.overview.d*viewScale()});
+const startV=framed('overview');
 setCam({t:startV.t,az:startV.az-55,pitch:62,d:startV.d*1.7});controls.update();
 /* welcome: choose a year, keep or switch off the music, then fly in */
 (function(){const w=$('#welcome'),r=$('#wRange'),out=$('#wYear'),mc=$('#wMusic');
@@ -1245,7 +1292,7 @@ setCam({t:startV.t,az:startV.az-55,pitch:62,d:startV.d*1.7});controls.update();
     goView('overview',2200);});
   document.body.classList.add('welcoming');applyOffset();setTimeout(()=>$('#wGo').focus({preventScroll:true}),60);})();
 requestAnimationFrame(frame);
-window.__dmh={groundAt:(x,y)=>{const g=groundAt(x,y);return g?[+g.x.toFixed(1),+(-g.z).toFixed(1)]:null;},goView,selectTenant,tById,camState,setYear,tourStart,tourStop,expandPin,PINS,get year(){return YEAR;},get active(){return ACTIVE;},mu,get far(){return farMode;}};
+window.__dmh={sheet,groundAt:(x,y)=>{const g=groundAt(x,y);return g?[+g.x.toFixed(1),+(-g.z).toFixed(1)]:null;},goView,selectTenant,tById,camState,setYear,tourStart,tourStop,expandPin,PINS,get year(){return YEAR;},get active(){return ACTIVE;},mu,get far(){return farMode;}};
 
 })();
 </script>
