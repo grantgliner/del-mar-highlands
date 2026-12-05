@@ -199,8 +199,6 @@ body.touring #evt{display:none}
 #compass text{font-family:var(--disp);font-weight:700;font-size:9px;fill:#1b1404}
 #needle{transform-origin:24px 24px}
 #readout{position:fixed;z-index:5;right:72px;bottom:26px;font-family:var(--disp);font-size:13.5px;letter-spacing:.06em;color:#10242c;background:rgba(255,255,255,.8);border-radius:5px;padding:4px 8px;font-variant-numeric:tabular-nums}
-#hint{position:fixed;z-index:5;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(13,27,34,.86);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;transition:opacity .6s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-#hint.off{opacity:0}
 #err{position:fixed;inset:auto 16px 16px 16px;z-index:20;background:#5c2a22;color:#fff;padding:12px 14px;border-radius:8px;font-size:14px}
 
 #modal{position:fixed;inset:0;z-index:30;background:rgba(8,18,23,.6);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:24px 12px}
@@ -251,18 +249,43 @@ body.touring #evt{display:none}
   body.tall #timeline,body.tall #views,body.tall #tour{display:none}
   #radio{left:8px;right:8px;width:auto;top:64px;max-height:calc(100vh - var(--sheet) - 190px)}
   #compass{top:78px;bottom:auto;right:10px;transform:scale(.88)}
-  #hint{bottom:calc(var(--sheet) + 110px);font-size:12px;white-space:normal;text-align:center;border-radius:12px;width:max-content}
   #readout{display:none}
   .lb{font-size:12px}.lb.big{font-size:13.5px}
   #modal{padding:0}
   #modal .sheet{border-radius:0;border:0;padding:20px 18px 40px;min-height:100%}
   #modal .grades{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){#panel{transition:none}#hint{transition:none}.lb{transition:none}#tour .tp i{transition:none}}
+@media (prefers-reduced-motion:reduce){#panel{transition:none}.lb{transition:none}#tour .tp i{transition:none}}
 
 #radio .ro i{font-style:normal;color:var(--dim)}
 #btnRadio{display:inline-flex;align-items:center;gap:6px}
 #wave{width:26px;height:16px;display:block;flex:none}
+
+/* welcome */
+#welcome{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 55%,rgba(13,27,34,.28),rgba(13,27,34,.62));transition:opacity .45s ease}
+#welcome.out{opacity:0;pointer-events:none}
+body.welcoming #title,body.welcoming #views,body.welcoming #tools,body.welcoming #panel,body.welcoming #timeline,body.welcoming #evt,body.welcoming #compass,body.welcoming #labels{visibility:hidden}
+.wcard{width:min(380px,100%);background:rgba(13,27,34,.94);border:1px solid var(--line);border-radius:18px;padding:26px 26px 24px;text-align:center;box-shadow:0 24px 70px rgba(5,12,16,.5);backdrop-filter:blur(6px)}
+.wcard .eyebrow{font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.wcard h2{margin:6px 0 18px;font-family:var(--disp);font-weight:700;font-size:34px;line-height:.95;text-transform:uppercase;letter-spacing:.01em}
+.wcard h2 span{display:block;font-weight:500;font-size:.56em;letter-spacing:.08em;color:var(--mute);margin-top:4px}
+.wyr{display:flex;align-items:center;justify-content:center;gap:10px}
+.wyr button{border:0;background:rgba(255,255,255,.08);width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;color:#fff}
+.wyr button:hover{background:rgba(255,255,255,.16)}
+#wYear{font-family:var(--disp);font-weight:700;font-size:64px;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;min-width:3.2ch}
+#wRange{width:100%;margin:14px 0 2px;accent-color:var(--amber)}
+.wends{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-family:var(--disp);letter-spacing:.06em}
+.wsw{display:inline-flex;align-items:center;gap:10px;margin:18px 0 20px;font-size:16px;cursor:pointer;user-select:none}
+.wsw input{position:absolute;opacity:0;width:1px;height:1px}
+.wsw i{width:42px;height:24px;border-radius:999px;background:#3a4a50;position:relative;transition:background .2s}
+.wsw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.wsw input:checked+i{background:var(--amber)}
+.wsw input:checked+i::after{transform:translateX(18px)}
+.wsw input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
+#wGo{display:block;width:100%;border:0;border-radius:12px;padding:14px;background:var(--amber);color:#1b1404;font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+#wGo:hover{filter:brightness(1.06)}
+@media (prefers-reduced-motion:reduce){#welcome{transition:none}}
+#wGo:focus{outline:none}#wGo:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}
 
 </style>
 </head>
@@ -328,8 +351,21 @@ body.touring #evt{display:none}
 
 <button id="compass" aria-label="Face north" title="Face north"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22"/><g id="needle"><path d="M24 5 L30 24 L24 21 L18 24 Z" class="n"/><path d="M24 43 L30 24 L24 27 L18 24 Z" class="s"/><text x="24" y="17" text-anchor="middle">N</text></g></svg></button>
 <div id="readout" hidden></div>
-<div id="hint">Drag to orbit · scroll or pinch to zoom · slide the years · tap a pin or a shop</div>
 <div id="err" hidden></div>
+
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="wcard">
+    <div class="eyebrow">Carmel Valley · San Diego</div>
+    <h2 id="wTitle">Del Mar Highlands<span>Town Center</span></h2>
+    <div class="wyr" role="group" aria-label="Year">
+      <button id="wPrev" aria-label="Earlier year">‹</button><output id="wYear" for="wRange">2008</output><button id="wNext" aria-label="Later year">›</button>
+    </div>
+    <input type="range" id="wRange" step="1" aria-label="Year">
+    <div class="wends"><span>1989</span><span>2026</span></div>
+    <label class="wsw"><input type="checkbox" id="wMusic" checked><i aria-hidden="true"></i><span>Music</span></label>
+    <button id="wGo">Let's go</button>
+  </div>
+</div>
 
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="sheet">
@@ -376,7 +412,7 @@ body.touring #evt{display:none}
 
 <h3>Music</h3>
 <p id="mumethod"></p>
-<p>Music is on by default and starts with your first tap or key press (browsers do not allow sound before that). It plays 30-second previews of each year's songs from Apple's public iTunes catalogue, passed through a filter that makes them sound like a shopping-centre sound system, with an optional bed of plaza ambience. The links beside each song open it in Spotify or Apple Music. Inside the Claude artifact viewer, outside audio is blocked, so only the list and its links work there.</p>
+<p>Music is on by default; it can be switched off on the welcome screen or paused from the Music button. It plays 30-second previews of each year's songs from Apple's public iTunes catalogue, passed through a filter that makes them sound like a shopping-centre sound system, with an optional bed of plaza ambience. The links beside each song open it in Spotify or Apple Music. Inside the Claude artifact viewer, outside audio is blocked, so only the list and its links work there.</p>
 <ul id="mucav"></ul>
 
 <h3>Known limits</h3>
@@ -816,7 +852,7 @@ function goView(k,ms){const v=VIEWS[k],s=(k==='overview'||k==='plan')?viewScale(
   $$('#views button[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===k));}
 function sheetH(){const Hh=stage.clientHeight,p=$('#panel').classList;return p.contains('card')?(p.contains('open')?Math.min(.82*Hh,720):Math.min(.44*Hh,390)):(p.contains('open')?Math.min(.64*Hh,560):64);}
 function applyOffset(){const W=stage.clientWidth,Hh=stage.clientHeight;let ox=0,oy=0;
-  if(isMobile()){const sh=sheetH();oy=(sh+96)/2;document.documentElement.style.setProperty('--sheet',sh+'px');}
+  if(document.body.classList.contains('welcoming')){}else if(isMobile()){const sh=sheetH();oy=(sh+96)/2;document.documentElement.style.setProperty('--sheet',sh+'px');}
   else ox=-(16+348)/2;
   camera.setViewOffset(W,Hh,ox,oy,W,Hh);dirty=true;}
 function resize(){const W=stage.clientWidth,Hh=stage.clientHeight;renderer.setSize(W,Hh,false);camera.aspect=W/Hh;applyOffset();camera.updateProjectionMatrix();dirty=true;}
@@ -870,7 +906,7 @@ $('#tour').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
    OrbitControls keeps the mouse. Its own touch handling is switched off and replaced here. */
 controls.touches={ONE:null,TWO:null};
 const PITCH_MIN=12,PITCH_MAX=89.4;
-function userGrab(){anim=null;glide=null;$('#hint').classList.add('off');$$('#views button[data-view]').forEach(b=>b.classList.remove('on'));if(tour.on&&!tour.paused)tourPause(true);}
+function userGrab(){anim=null;glide=null;$$('#views button[data-view]').forEach(b=>b.classList.remove('on'));if(tour.on&&!tour.paused)tourPause(true);}
 const tch={pts:new Map(),multi:false,moved:false,mode:'',grab:null,hist:[],two:null};
 const tEl=renderer.domElement,gRay=new THREE.Raycaster(),gNdc=new THREE.Vector2(),gHit=new THREE.Vector3();
 /* where a screen point meets the level plane through the camera's pivot; null near or above the horizon */
@@ -932,7 +968,6 @@ function touchEnd(e){if(e.pointerType!=='touch'||!tch.pts.has(e.pointerId))retur
   if(tch.pts.size===1){const p=tch.pts.values().next().value;tch.moved=true;tch.mode='';tch.two=null;tch.hist.length=0;regrab(p);}   /* one finger left: carry on moving the map from where it is */
   else if(!tch.pts.size){if(!tch.multi&&tch.moved&&e.type==='pointerup')startGlide();tch.mode='';tch.two=null;}}
 tEl.addEventListener('pointerup',touchEnd);tEl.addEventListener('pointercancel',touchEnd);
-if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='Drag to move · two fingers to zoom, turn and tilt · slide the years · tap a pin or a shop';
 
 /* ---------- panel: directory, detail card, suite history ---------- */
 const CONF={A:['gA','Dated record'],B:['gB','Likely'],C:['gC','Uncertain']};
@@ -1090,7 +1125,7 @@ function muToggle(){if(mu.playing){muPause();return;}if(mu.eng&&mu.idx>=0&&mu.ye
 function muNext(d){if(mu.year!==YEAR||!mu.tracks.length){muPlay(randIdx());return;}const n=mu.tracks.length;muPlay((mu.idx+d+n)%n);}
 function muOnYear(){renderMusic();clearTimeout(mu.pend);if(!mu.playing)return;mu.pend=setTimeout(()=>{if(mu.playing&&mu.year!==YEAR)muPlay(randIdx());},1600);}
 /* on by default: the first tap or key press anywhere starts the year's playlist, unless it was switched off before */
-function autoStart(e){if(mu.started||!mu.want||mu.blocked)return;if(e&&e.target&&e.target.closest&&e.target.closest('#btnRadio,#radio'))return;muPlay(randIdx());}
+function autoStart(e){if(mu.started||!mu.want||mu.blocked)return;if(e&&e.target&&e.target.closest&&e.target.closest('#btnRadio,#radio,#welcome'))return;muPlay(randIdx());}
 ['pointerdown','keydown'].forEach(t=>window.addEventListener(t,autoStart,{capture:true,passive:true}));
 function renderMusic(){const el=$('#radio'),btn=$('#btnRadio');btn.classList.toggle('on',!el.hidden);btn.classList.toggle('live',mu.playing);
   btn.setAttribute('aria-label',mu.playing?'Music playing. Show the playlist':'Music. Show the playlist');
@@ -1196,8 +1231,19 @@ resize();setYear(YEAR,{first:true});measurePins(true);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{PINS.forEach(o=>o.needM=true);measurePins();});
 const startV=Object.assign({},VIEWS.overview,{d:VIEWS.overview.d*viewScale()});
 setCam({t:startV.t,az:startV.az-55,pitch:62,d:startV.d*1.7});controls.update();
-goView('overview',2200);
-setTimeout(()=>$('#hint').classList.add('off'),9000);
+/* welcome: choose a year, keep or switch off the music, then fly in */
+(function(){const w=$('#welcome'),r=$('#wRange'),out=$('#wYear'),mc=$('#wMusic');
+  r.min=Y_MIN;r.max=Y_MAX;r.value=YEAR;out.textContent=YEAR;mc.checked=mu.want;
+  controls.autoRotate=!reduceMotion();controls.autoRotateSpeed=.35;
+  const pick=y=>{y=clamp(y,Y_MIN,Y_MAX);r.value=y;out.textContent=y;r.setAttribute('aria-valuetext',String(y));setYear(y);};
+  r.addEventListener('input',()=>pick(+r.value));
+  $('#wPrev').addEventListener('click',()=>pick(YEAR-1));$('#wNext').addEventListener('click',()=>pick(YEAR+1));
+  w.addEventListener('keydown',e=>{if(e.target===r)return;if(e.key==='ArrowLeft')pick(YEAR-1);if(e.key==='ArrowRight')pick(YEAR+1);});
+  $('#wGo').addEventListener('click',()=>{controls.autoRotate=false;w.classList.add('out');document.body.classList.remove('welcoming');applyOffset();
+    setTimeout(()=>{w.hidden=true;},450);
+    if(mc.checked)muPlay(randIdx());else{setWant(false);mu.started=true;renderMusic();}
+    goView('overview',2200);});
+  document.body.classList.add('welcoming');applyOffset();setTimeout(()=>$('#wGo').focus({preventScroll:true}),60);})();
 requestAnimationFrame(frame);
 window.__dmh={groundAt:(x,y)=>{const g=groundAt(x,y);return g?[+g.x.toFixed(1),+(-g.z).toFixed(1)]:null;},goView,selectTenant,tById,camState,setYear,tourStart,tourStop,expandPin,PINS,get year(){return YEAR;},get active(){return ACTIVE;},mu,get far(){return farMode;}};
 

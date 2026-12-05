@@ -14,7 +14,7 @@ The page loads three.js from cdnjs, OrbitControls from jsDelivr and the Barlow t
 
 ## Music
 
-Music is on by default. Browsers don't allow sound until the visitor interacts with the page, so the year's playlist starts on the first tap, click or key press. The **Music** pill, first in the toolbar, shows a live waveform while it plays. Tap it to open the playlist, where you can pause, skip, set the volume, or turn on the mall-acoustics filter and the plaza ambience. Pausing is remembered on that browser.
+The page opens on a welcome screen: pick a year, keep or switch off the music, and press **Let's go**. Music is on by default. The **Music** pill, first in the toolbar, shows a live waveform while it plays. Tap it to open the playlist, where you can pause, skip, set the volume, or turn on the mall-acoustics filter and the plaza ambience. Pausing is remembered on that browser.
 
 Each year has eight songs: national hits from Billboard's year-end chart plus San Diego radio (91X) favourites and local artists. They play as 30-second previews from Apple's public iTunes Search API, so no account or setup is needed. The music follows the year slider: move to another year while something is playing and the playlist changes after a moment. Links beside each song open it in Spotify or Apple Music.
 
