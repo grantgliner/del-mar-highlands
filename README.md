@@ -14,46 +14,11 @@ The page loads three.js from cdnjs, OrbitControls from jsDelivr and the Barlow t
 
 ## Music
 
-The playlist card (♪ Playlist) lists eight songs for the chosen year: national hits from Billboard's year-end chart plus San Diego radio (91X) favourites and local artists. On a self-hosted copy it can also play them, three ways.
+Music is on by default. Browsers don't allow sound until the visitor interacts with the page, so the year's playlist starts on the first tap, click or key press. The **Music** pill, first in the toolbar, shows a live waveform while it plays. Tap it to open the playlist, where you can pause, skip, set the volume, or turn on the mall-acoustics filter and the plaza ambience. Pausing is remembered on that browser.
 
-| Source | Needs | What plays |
-|---|---|---|
-| **Previews** | Nothing | 30-second clips from Apple's public iTunes Search API, run through a filter that makes them sound like a shopping-centre sound system. "Plaza ambience" adds a quiet bed of crowd, traffic and fountain noise. |
-| **Spotify** | A Spotify Premium account and a free Client ID | Full tracks through Spotify's Web Playback SDK. |
-| **Apple Music** | An Apple Music subscription and a MusicKit developer token | Full tracks through MusicKit on the Web. |
+Each year has eight songs: national hits from Billboard's year-end chart plus San Diego radio (91X) favourites and local artists. They play as 30-second previews from Apple's public iTunes Search API, so no account or setup is needed. The music follows the year slider: move to another year while something is playing and the playlist changes after a moment. Links beside each song open it in Spotify or Apple Music.
 
-The music follows the year slider: move to another year while something is playing and the playlist changes after a moment.
-
-### Spotify setup
-
-1. Go to <https://developer.spotify.com/dashboard>, create an app, and tick **Web API** and **Web Playback SDK**.
-2. Under **Redirect URIs** add the exact address of your page, including the trailing slash, for example `https://<user>.github.io/<repo>/`.
-3. While the app is in development mode, add each Spotify account that will use it under **User Management**.
-4. Copy the **Client ID** (not the secret; the page uses the PKCE flow and never needs a secret).
-5. Either paste it into `index.html` near the top:
-
-   ```html
-   window.DMH_CONFIG={spotifyClientId:'YOUR_CLIENT_ID',appleDeveloperToken:''};
-   ```
-
-   or leave that empty and enter the Client ID in the playlist card when you choose Spotify. It is then kept in that browser's local storage only.
-
-Choosing **Spotify** in the card sends you to Spotify to sign in and brings you back to the year you were on.
-
-### Apple Music setup
-
-1. You need an Apple Developer Program membership. Create a **Media ID** and a **MusicKit private key** under Certificates, Identifiers & Profiles.
-2. Sign a developer token (a JWT, ES256, valid for up to six months) with that key. Add an `origin` claim listing your page's origin (for example `["https://<user>.github.io"]`) so the token only works there.
-3. Put the token in `DMH_CONFIG.appleDeveloperToken`, or paste it into the playlist card when you choose Apple Music.
-
-A developer token in a web page is visible to anyone who views the source. That is how MusicKit on the Web is designed to work; the `origin` claim is what limits its use. The token expires, so it has to be replaced at least every six months.
-
-### Things to know
-
-- Full tracks from Spotify and Apple Music play through each service's own player, unaltered. The "mall acoustics" filter applies to previews only, because the services' terms do not allow their streams to be processed, and their players do not expose the audio.
-- Browsers only start audio after a click, so the first play always needs one.
-- Three of the 304 songs have no Apple Music match; the card skips them or falls back to a search.
-- Inside the Claude artifact viewer, outside audio and sign-in are blocked. There the card shows the list and links only.
+Inside the Claude artifact viewer, outside audio is blocked, so there the card shows the list and links only.
 
 ## What is in the model
 
