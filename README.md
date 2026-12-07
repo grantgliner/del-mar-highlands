@@ -27,7 +27,7 @@ Inside the Claude artifact viewer, outside audio is blocked, so there the card s
 - **Fly over**: a guided pass by every building, naming who was there that year.
 - **Pins** merge into counted pins when they would collide; tap one to zoom in and separate them.
 - **Touch controls** work as in a maps app: one finger moves the map; two fingers pinch to zoom, twist to turn, and slide up or down together to tilt. With a mouse: drag to move the map, right-drag (or Shift-drag) to turn and tilt, scroll to zoom toward the pointer.
-- **Photos**: each business card lists dated photos of that business at the centre (350 entries for 147 businesses and landmarks). Openly licensed ones (KartaView street views, USDA aerials, Flickr and Wikimedia Commons under CC licences) are shown in the page with credit and licence, resized, in `photos/`. All others open on the site that published them; none of those images is copied here.
+- **Photos**: each business card lists dated photos of that business at the centre (350 entries for 147 businesses and landmarks). Openly licensed ones (KartaView street views, USDA aerials, Flickr and Wikimedia Commons under CC licences) are resized copies in `photos/`, shown with credit and licence. All-rights-reserved Flickr photos are shown through Flickr's own embed, so they stay on Flickr, credited and linked back. Newspaper and other photos appear as link previews built from each page's share image, the way a messaging app shows a shared link.
 - **Sources & method** (top right) documents the research, the photographs used, the known limits and the open questions.
 
 ## Known limits, in short
