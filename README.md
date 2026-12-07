@@ -26,7 +26,8 @@ Inside the Claude artifact viewer, outside audio is blocked, so there the card s
 - **297 tenancy records** for 256 businesses, each with dates, suite, a confidence grade and its sources.
 - **Fly over**: a guided pass by every building, naming who was there that year.
 - **Pins** merge into counted pins when they would collide; tap one to zoom in and separate them.
-- **Touch controls** work as in a maps app: one finger moves the map; two fingers pinch to zoom, twist to turn, and slide up or down together to tilt. With a mouse: drag to orbit, right-drag to move, scroll to zoom.
+- **Touch controls** work as in a maps app: one finger moves the map; two fingers pinch to zoom, twist to turn, and slide up or down together to tilt. With a mouse: drag to move the map, right-drag (or Shift-drag) to turn and tilt, scroll to zoom toward the pointer.
+- **Photos**: each business card lists dated photos of that business at the centre (350 entries for 147 businesses and landmarks). Openly licensed ones (KartaView street views, USDA aerials, Flickr and Wikimedia Commons under CC licences) are shown in the page with credit and licence, resized, in `photos/`. All others open on the site that published them; none of those images is copied here.
 - **Sources & method** (top right) documents the research, the photographs used, the known limits and the open questions.
 
 ## Known limits, in short
