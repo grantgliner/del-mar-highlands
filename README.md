@@ -25,9 +25,9 @@ Inside the Claude artifact viewer, outside audio is blocked, so there the card s
 - **Years 1989–2026**, each shown as it stood at year's end. The slider's ticks mark construction and demolition.
 - **297 tenancy records** for 256 businesses, each with dates, suite, a confidence grade and its sources.
 - **Fly over**: a guided pass by every building, naming who was there that year.
+- **The homestead lot on the corner** (12805 El Camino Real): tap the wooded lot south of the centre for its own history, from a 1950s family homestead that stayed while the town centre was built around it, to its sale in 2018, its clearing by 2020 and the empty lot it is today.
 - **Pins** merge into counted pins when they would collide; tap one to zoom in and separate them.
-- **Touch controls** work as in a maps app: one finger moves the map; two fingers pinch to zoom, twist to turn, and slide up or down together to tilt. With a mouse: drag to move the map, right-drag (or Shift-drag) to turn and tilt, scroll to zoom toward the pointer.
-- **Photos**: each business card lists dated photos of that business at the centre (350 entries for 147 businesses and landmarks). Openly licensed ones (KartaView street views, USDA aerials, Flickr and Wikimedia Commons under CC licences) are resized copies in `photos/`, shown with credit and licence. All-rights-reserved Flickr photos are shown through Flickr's own embed, so they stay on Flickr, credited and linked back. Newspaper and other photos appear as link previews built from each page's share image, the way a messaging app shows a shared link.
+- **Touch controls** work as in a maps app: one finger moves the map; two fingers pinch to zoom, twist to turn, and slide up or down together to tilt. With a mouse: drag to orbit, right-drag to move, scroll to zoom.
 - **Sources & method** (top right) documents the research, the photographs used, the known limits and the open questions.
 
 ## Known limits, in short
